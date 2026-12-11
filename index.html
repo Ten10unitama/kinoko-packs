@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本在来キノコ図鑑ガチャ（完成版）| 全315種トレカ開封＆菌類図鑑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-forest: #0e1310;
+      --parchment: #f7f3e8;
+      --ink: #1e2320;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-forest);
+      color: #f3f4f6;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
+    }
+
+    .forest-bg {
+      background-color: #0e1310;
+      background-image:
+        radial-gradient(circle at 50% 12%, rgba(45, 78, 58, 0.32) 0%, transparent 62%),
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+    }
+
+    /* Card Pack Styling */
+    .pack-wrapper {
+      perspective: 1200px;
+      touch-action: none;
+    }
+
+    .pack-container {
+      position: relative;
+      width: 256px;
+      height: 368px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    @media (min-width: 640px) {
+      .pack-container {
+        width: 276px;
+        height: 396px;
+      }
+    }
+
+    .pack-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background: linear-gradient(135deg, #24382c 0%, #15221a 50%, #2a4033 100%);
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      border: 2px solid #968154;
+      border-bottom: none;
+      box-shadow: inset 0 6px 10px rgba(255,255,255,0.12);
+      z-index: 20;
+      transform-origin: top left;
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.42s ease;
+      overflow: hidden;
+    }
+
+    .crimp-pattern {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.38) 0px,
+        rgba(0, 0, 0, 0.38) 2px,
+        rgba(255, 255, 255, 0.08) 2px,
+        rgba(255, 255, 255, 0.08) 4px
+      );
+    }
+
+    .pack-body {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      height: calc(100% - 64px);
+      background: linear-gradient(160deg, #1d2e24 0%, #111a14 55%, #1a2a21 100%);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      border: 2px solid #968154;
+      border-top: none;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68), inset 0 0 30px rgba(196, 168, 105, 0.14);
+      z-index: 15;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+      overflow: hidden;
+    }
+
+    .pack-foil-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 245, 214, 0.14) 38%,
+        rgba(255, 255, 255, 0.25) 45%,
+        rgba(255, 245, 214, 0.08) 52%,
+        transparent 70%
+      );
+      pointer-events: none;
+      animation: sheenSweep 4.5s infinite ease-in-out;
+    }
+
+    @keyframes sheenSweep {
+      0%, 100% { transform: translateX(-35%); opacity: 0.45; }
+      50% { transform: translateX(35%); opacity: 0.95; }
+    }
+
+    .tear-glow {
+      position: absolute;
+      top: 62px;
+      left: 0;
+      height: 5px;
+      width: 0%;
+      z-index: 30;
+      border-radius: 999px;
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+
+    .glow-1 { background: #e2e8f0; box-shadow: 0 0 14px 4px rgba(226, 232, 240, 0.85); }
+    .glow-2 { background: #38bdf8; box-shadow: 0 0 18px 6px rgba(56, 189, 248, 0.95); }
+    .glow-3 { background: #facc15; box-shadow: 0 0 24px 8px rgba(250, 204, 21, 1); }
+    .glow-4 {
+      background: linear-gradient(90deg, #ff4d4d, #facc15, #4ade80, #38bdf8, #c084fc);
+      box-shadow: 0 0 32px 11px rgba(232, 121, 249, 1);
+    }
+
+    .pack-ripped .pack-top {
+      transform: translate(45px, -65px) rotate(22deg);
+      opacity: 0;
+    }
+    .pack-ripped .pack-body {
+      transform: translateY(55px) scale(0.95);
+      opacity: 0;
+    }
+
+    .pack-float {
+      animation: floatPack 3.4s ease-in-out infinite;
+    }
+    @keyframes floatPack {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(0.6deg); }
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 60;
+    }
+    .flash-active {
+      animation: flashAnim 0.6s ease-out forwards;
+    }
+    @keyframes flashAnim {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+
+    /* 3D Interactive Trading Card */
+    .card-stage {
+      perspective: 1100px;
+    }
+
+    .tcg-card {
+      width: 296px;
+      height: 438px;
+      border-radius: 18px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .tcg-card {
+        width: 318px;
+        height: 462px;
+      }
+    }
+
+    .tcg-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .rarity-border-1 {
+      background: linear-gradient(145deg, #cbd5e1, #94a3b8, #e2e8f0);
+      padding: 7px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+    }
+    .rarity-border-2 {
+      background: linear-gradient(145deg, #38bdf8, #0284c7, #7dd3fc, #0369a1);
+      padding: 7px;
+      box-shadow: 0 20px 45px rgba(14, 165, 233, 0.35);
+    }
+    .rarity-border-3 {
+      background: linear-gradient(135deg, #fef08a, #eab308, #ca8a04, #fde047, #a16207);
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(234, 179, 8, 0.45);
+    }
+    .rarity-border-4 {
+      background: linear-gradient(125deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b);
+      background-size: 300% 300%;
+      animation: rainbowBorder 4s ease infinite;
+      padding: 8px;
+      box-shadow: 0 22px 60px rgba(199, 125, 255, 0.6);
+    }
+
+    @keyframes rainbowBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .holo-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: color-dodge;
+      opacity: 0;
+      z-index: 25;
+    }
+    .rarity-border-2 .holo-layer {
+      background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.35), transparent 65%);
+      opacity: 0.7;
+    }
+    .rarity-border-3 .holo-layer {
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 215, 0, 0.14) 0px, rgba(255, 215, 0, 0.14) 3px, transparent 3px, transparent 8px),
+        radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.55), transparent 60%);
+      opacity: 0.85;
+    }
+    .rarity-border-4 .holo-layer {
+      background:
+        linear-gradient(115deg, rgba(255,0,128,0.28), rgba(255,230,0,0.28), rgba(0,255,170,0.28), rgba(0,140,255,0.28), rgba(180,0,255,0.28)),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.75), transparent 55%);
+      opacity: 0.95;
+    }
+
+    .swipe-guide-hand {
+      animation: swipeHand 2s infinite ease-in-out;
+    }
+    @keyframes swipeHand {
+      0% { transform: translateX(0px); opacity: 0.4; }
+      50% { transform: translateX(130px); opacity: 1; }
+      100% { transform: translateX(130px); opacity: 0; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #121814; }
+    ::-webkit-scrollbar-thumb { background: #37463d; border-radius: 3px; }
+  </style>
+</head>
+<body class="forest-bg min-h-screen flex flex-col justify-between">
+
+  <!-- Fullscreen Flash Overlay -->
+  <div id="flashOverlay" class="flash-overlay"></div>
+
+  <!-- Top Header -->
+  <header class="w-full max-w-3xl mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg shadow-inner">
+        🍄
+      </div>
+      <div>
+        <h1 class="font-mincho text-base sm:text-xl font-extrabold tracking-wide text-amber-50 leading-tight">
+          日本在来キノコ図鑑ガチャ
+        </h1>
+        <p class="text-[10px] sm:text-[11px] text-emerald-300/80 tracking-wider">NATIVE JAPANESE FUNGI 315 SPECIES</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="soundToggleBtn" type="button" aria-label="サウンド切替"
+        class="p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-emerald-100 transition">
+        <span id="soundIcon" class="text-sm">🔊</span>
+      </button>
+
+      <button id="openDexBtn" type="button"
+        class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-900/75 hover:bg-emerald-800/85 active:scale-95 border border-emerald-500/40 text-emerald-50 text-xs sm:text-sm font-bold shadow-lg transition disabled:opacity-50">
+        <span>📖 図鑑</span>
+        <span id="dexCountBadge" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-mono text-xs">
+          0/315
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-1 flex flex-col items-center justify-center relative">
+
+    <!-- STAGE 1: CARD PACK OPENING -->
+    <section id="packStage" class="w-full flex flex-col items-center justify-center py-1">
+      <div class="mb-3 px-3 py-1 rounded-full bg-black/45 border border-white/10 text-[10px] sm:text-xs text-stone-300 flex items-center gap-2 shadow-sm">
+        <span class="text-slate-300 font-semibold">★1 N:55%</span>
+        <span class="text-stone-600">|</span>
+        <span class="text-sky-400 font-semibold">★2 R:30%</span>
+        <span class="text-stone-600">|</span>
+        <span class="text-amber-400 font-semibold">★3 SR:13%</span>
+        <span class="text-stone-600">|</span>
+        <span class="text-fuchsia-400 font-bold">★4 UR:2%</span>
+      </div>
+
+      <!-- Interactive Card Pack -->
+      <div class="pack-wrapper my-1 flex items-center justify-center">
+        <div id="packContainer" class="pack-container pack-float select-none cursor-grab active:cursor-grabbing">
+          <div id="tearGlow" class="tear-glow"></div>
+
+          <div id="packTop" class="pack-top flex flex-col justify-between">
+            <div class="h-3 w-full crimp-pattern opacity-70"></div>
+            <div class="px-3 flex items-center justify-between text-[10px] font-bold tracking-widest text-amber-200/80">
+              <span>✂ SWIPE TO OPEN</span>
+              <span>315 NATIVE SPECIES</span>
+            </div>
+            <div class="w-full border-b-2 border-dashed border-amber-300/60 relative">
+              <span class="absolute -top-2.5 left-2 text-[10px] text-amber-300">▶</span>
+            </div>
+          </div>
+
+          <div id="packBody" class="pack-body flex flex-col items-center justify-between p-5 text-center">
+            <div class="pack-foil-sheen"></div>
+
+            <div class="w-full flex items-center justify-between text-[10px] text-amber-300/75 tracking-widest font-semibold z-10">
+              <span>JAPAN FLORA &amp; FUNGI</span>
+              <span>COMPLETE 315</span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center z-10">
+              <div class="w-26 h-26 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-amber-500/20 to-emerald-950/80 border border-amber-400/40 flex items-center justify-center shadow-inner mb-3 relative p-2">
+                <div class="absolute inset-1.5 rounded-full border border-dashed border-amber-300/30"></div>
+                <svg viewBox="0 0 120 120" class="w-20 h-20 drop-shadow-md">
+                  <ellipse cx="60" cy="102" rx="28" ry="6" fill="rgba(0,0,0,0.4)"/>
+                  <path d="M51 58 C50 76, 46 92, 48 98 C50 102, 70 102, 72 98 C74 92, 70 76, 69 58 Z" fill="#f3ead8"/>
+                  <path d="M22 60 C22 30, 98 30, 98 60 C82 65, 38 65, 22 60 Z" fill="#c84b31"/>
+                  <ellipse cx="60" cy="60" rx="38" ry="5.5" fill="#e6d5b8"/>
+                  <circle cx="44" cy="44" r="5" fill="#fdf8ee" opacity="0.9"/>
+                  <circle cx="66" cy="39" r="6.5" fill="#fdf8ee" opacity="0.9"/>
+                  <circle cx="80" cy="50" r="4" fill="#fdf8ee" opacity="0.85"/>
+                </svg>
+              </div>
+
+              <div class="px-2.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] tracking-[0.18em] font-bold mb-1">
+                食菌・毒菌・菌根菌・冬虫夏草
+              </div>
+              <h2 class="font-mincho text-2xl sm:text-3xl font-extrabold text-amber-50 tracking-wider drop-shadow">
+                日本在来キノコ図鑑
+              </h2>
+              <p class="text-[11px] text-emerald-200/75 mt-1">
+                在来種全315種収録トレカパック
+              </p>
+            </div>
+
+            <div class="w-full pt-2 border-t border-white/10 z-10">
+              <div class="relative h-6 flex items-center justify-center text-xs text-amber-200/90 font-medium">
+                <span>上の点線を右へスワイプして開封</span>
+                <span class="swipe-guide-hand absolute left-5 -top-6 text-xl pointer-events-none">👆</span>
+              </div>
+            </div>
+
+            <div class="h-3 w-[calc(100%+2.5rem)] -mx-5 -mb-5 crimp-pattern opacity-70"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single & 10-Pack Buttons -->
+      <div class="w-full max-w-sm mt-3 grid grid-cols-2 gap-2.5 px-2">
+        <button id="quickOpenBtn" type="button"
+          class="gacha-action-btn py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-stone-950 font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-900/40 flex items-center justify-center gap-1.5 transition">
+          <span>✨ 1パック開封</span>
+        </button>
+
+        <button id="multiOpenBtn" type="button"
+          class="gacha-action-btn py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-emerald-950/60 border border-emerald-400/30 flex items-center justify-center gap-1.5 transition">
+          <span>🔥 10連まとめて開封</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: SINGLE REVEALED CARD DISPLAY -->
+    <section id="revealStage" class="hidden w-full flex-col items-center justify-center py-1">
+      <div id="newBadgeBanner" class="hidden mb-1.5 px-3.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-xs font-bold tracking-wider animate-bounce">
+        🎉 NEW! 図鑑に新しく登録されました
+      </div>
+
+      <div class="card-stage my-1">
+        <div id="tcgCard" class="tcg-card rarity-border-1">
+          <div class="holo-layer rounded-[12px]"></div>
+
+          <!-- CARD FRONT -->
+          <div id="cardFront" class="card-face bg-[#f7f3e8] text-[#1e2320] flex flex-col justify-between p-3.5 sm:p-4 shadow-inner">
+            <div class="flex items-center justify-between gap-1.5 border-b border-stone-300 pb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span id="cardRarityBadge" class="px-2 py-0.5 rounded-md text-xs font-black tracking-wider bg-slate-700 text-white">★1 N</span>
+                <span id="cardNumber" class="font-mono text-[11px] font-bold text-stone-500">No.001</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span id="cardEdibilityBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">食</span>
+                <span id="cardEcoTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-800 border border-stone-300">腐生菌</span>
+              </div>
+            </div>
+
+            <div class="pt-1 pb-0.5">
+              <h2 id="cardName" class="font-mincho text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight leading-tight truncate">エノキタケ</h2>
+              <p id="cardScientific" class="text-[11px] italic text-stone-500 font-serif truncate">Flammulina velutipes</p>
+            </div>
+
+            <div class="relative w-full h-36 sm:h-40 rounded-xl border border-stone-300/90 overflow-hidden flex items-center justify-center my-1 shadow-inner bg-gradient-to-b from-[#ebe4d3] to-[#dfd5be]">
+              <span id="cardFamilyTag" class="absolute top-1.5 left-2 text-[9px] font-bold text-stone-600 bg-white/70 px-1.5 py-0.5 rounded">タマバリタケ科</span>
+              <span id="cardSeasonTag" class="absolute top-1.5 right-2 text-[10px] font-semibold text-stone-600 bg-white/70 px-1.5 py-0.5 rounded">晩秋〜春</span>
+              <div id="cardSvgContainer" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 my-1 text-left">
+              <div class="bg-[#ece5d3] rounded-lg px-2 py-1.5 border border-stone-300/70">
+                <div class="text-[9px] text-stone-500 font-bold">主な発生環境</div>
+                <div id="cardHabitat" class="text-[11px] sm:text-xs font-extrabold text-stone-900 truncate">広葉樹の枯れ木</div>
+              </div>
+              <div class="bg-[#ece5d3] rounded-lg px-2 py-1.5 border border-stone-300/70">
+                <div class="text-[9px] text-stone-500 font-bold">生活様式・希少度</div>
+                <div id="cardRarityDesc" class="text-[11px] sm:text-xs font-extrabold text-stone-900 truncate">腐生菌（★1 N）</div>
+              </div>
+            </div>
+
+            <div class="bg-white/80 rounded-lg p-2 border border-stone-300/80 text-xs text-stone-800 leading-snug">
+              <p id="cardSummary" class="text-[11px] text-stone-700 line-clamp-3"></p>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-stone-500 pt-1">
+              <span>タップで裏面（詳細＆実写検索）へ ↻</span>
+              <span id="cardStars" class="tracking-widest font-bold text-amber-600">★☆☆☆</span>
+            </div>
+          </div>
+
+          <!-- CARD BACK -->
+          <div class="card-face card-back bg-[#1a241e] text-stone-100 p-4 flex flex-col justify-between border-2 border-amber-400/40">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/15 pb-2 mb-2.5">
+                <div class="min-w-0 pr-2">
+                  <span id="backFamily" class="text-[10px] tracking-wider text-amber-300 font-bold block truncate">タマバリタケ科</span>
+                  <h3 id="backName" class="font-mincho text-lg sm:text-xl font-extrabold text-white truncate">エノキタケ</h3>
+                  <p id="backScientific" class="text-[10px] italic text-stone-400 font-serif truncate">Flammulina velutipes</p>
+                </div>
+                <span id="backRarityBadge" class="px-2.5 py-1 rounded-md text-xs font-black bg-amber-400 text-stone-950 shrink-0">★1 N</span>
+              </div>
+
+              <div class="space-y-2 text-xs leading-relaxed">
+                <div class="bg-black/35 rounded-xl p-2.5 border border-white/10">
+                  <div class="text-[10px] font-bold text-emerald-300 mb-0.5">🌲 生態・発生時期・環境</div>
+                  <p id="backEcology" class="text-stone-200 text-[11px]"></p>
+                </div>
+
+                <div class="bg-black/35 rounded-xl p-2.5 border border-white/10">
+                  <div class="text-[10px] font-bold text-amber-300 mb-0.5">🔍 形態の特徴・食毒ノート</div>
+                  <p id="backNotes" class="text-stone-200 text-[11px]"></p>
+                </div>
+
+                <div class="pt-1">
+                  <a id="realPhotoLink" href="#" target="_blank" rel="noopener noreferrer"
+                    onclick="event.stopPropagation();"
+                    class="w-full py-2 px-3 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
+                    <span>📷 実写写真を検索する（Google画像）</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center pt-1.5 border-t border-white/10 text-[11px] text-amber-200/80">
+              カードをタップして表面に戻る ↺
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Below Card -->
+      <div class="w-full max-w-sm mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 px-2">
+        <button id="drawAgainBtn" type="button"
+          class="gacha-action-btn py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:opacity-50 text-stone-950 font-extrabold text-xs shadow-lg flex items-center justify-center gap-1 transition">
+          <span>🎴 もう1回</span>
+        </button>
+
+        <button id="draw10FromRevealBtn" type="button"
+          class="gacha-action-btn py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 text-white font-extrabold text-xs shadow-lg flex items-center justify-center gap-1 transition">
+          <span>🔥 10連引く</span>
+        </button>
+
+        <button id="saveCardImgBtn" type="button"
+          class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-extrabold text-xs shadow-lg flex items-center justify-center gap-1 transition">
+          <span>💾 画像保存</span>
+        </button>
+
+        <button id="shareXBtn" type="button"
+          class="py-2.5 px-2 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-white border border-white/20 font-bold text-xs shadow-lg flex items-center justify-center gap-1 transition">
+          <span>𝕏 シェア</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: 10-PACK MULTI-PULL RESULTS -->
+    <section id="multiStage" class="hidden w-full flex-col items-center justify-center py-1">
+      <div class="w-full flex items-center justify-between mb-2 px-1">
+        <div>
+          <h2 class="font-mincho text-base sm:text-lg font-extrabold text-amber-100">🔥 10連パック開封結果</h2>
+          <p class="text-[11px] text-emerald-300/80">カードをタップで詳細、💾でPNG保存</p>
+        </div>
+        <span id="multiNewSummary" class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+          NEW +0種
+        </span>
+      </div>
+
+      <div id="multiGrid" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2 max-h-[60vh] overflow-y-auto p-1"></div>
+
+      <div class="w-full max-w-md mt-3 grid grid-cols-3 gap-2 px-1">
+        <button id="backToPackBtn" type="button"
+          class="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-stone-200 font-bold text-xs border border-white/15 transition">
+          パックへ戻る
+        </button>
+
+        <button id="multiAgainBtn" type="button"
+          class="gacha-action-btn py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 text-white font-extrabold text-xs shadow-lg transition">
+          🔥 もう10連！
+        </button>
+
+        <button id="shareMultiXBtn" type="button"
+          class="py-2.5 px-2 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-white border border-white/20 font-bold text-xs shadow-lg flex items-center justify-center gap-1 transition">
+          <span>𝕏 10連シェア</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-3xl mx-auto px-4 py-2.5 text-center text-[10px] sm:text-[11px] text-stone-500">
+    ※野生キノコの採取・喫食は必ず専門家の同定に従ってください（猛毒菌多数収録）
+  </footer>
+
+  <!-- ENCYCLOPEDIA MODAL (Paginated for 315 species performance) -->
+  <div id="dexModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div class="bg-[#151d18] border border-emerald-500/30 w-full max-w-3xl h-[90vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-[#1c2720] border-b border-white/10 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-mincho text-base sm:text-lg font-extrabold text-amber-50 flex items-center gap-2">
+            <span>📖 日本在来キノコ大図鑑</span>
+            <span id="modalDexProgress" class="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              0 / 315種 (0%)
+            </span>
+          </h2>
+          <p class="text-[11px] text-stone-400">ページ分割描画でサクサク表示・発見済カードをタップで詳細閲覧</p>
+        </div>
+        <button id="closeDexBtn" type="button"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 flex items-center justify-center font-bold transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-3.5 py-2.5 bg-[#121814] border-b border-white/10 space-y-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="dexSearchInput" type="text" placeholder="和名・学名・科名で検索（例：マツタケ、テングタケ、冬虫夏草）"
+            class="flex-1 px-3 py-1.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-400" />
+          <label class="flex items-center gap-1.5 text-xs text-stone-300 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 cursor-pointer shrink-0">
+            <input id="dexCollectedOnly" type="checkbox" class="accent-amber-400 rounded" />
+            <span>発見済のみ表示</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto text-[11px] pb-0.5">
+          <button type="button" data-rarity="ALL" class="dex-rarity-btn px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold shrink-0">全レア度</button>
+          <button type="button" data-rarity="1" class="dex-rarity-btn px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 hover:bg-white/10 font-semibold shrink-0">★1 N</button>
+          <button type="button" data-rarity="2" class="dex-rarity-btn px-2.5 py-1 rounded-lg bg-white/5 text-sky-300 hover:bg-white/10 font-semibold shrink-0">★2 R</button>
+          <button type="button" data-rarity="3" class="dex-rarity-btn px-2.5 py-1 rounded-lg bg-white/5 text-amber-300 hover:bg-white/10 font-semibold shrink-0">★3 SR</button>
+          <button type="button" data-rarity="4" class="dex-rarity-btn px-2.5 py-1 rounded-lg bg-white/5 text-fuchsia-300 hover:bg-white/10 font-semibold shrink-0">★4 UR</button>
+          <span class="text-stone-600 mx-0.5">|</span>
+          <button type="button" data-edibility="ALL" class="dex-ed-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-stone-950 font-bold shrink-0">全食毒</button>
+          <button type="button" data-edibility="食" class="dex-ed-btn px-2.5 py-1 rounded-lg bg-white/5 text-emerald-300 hover:bg-white/10 font-semibold shrink-0">食</button>
+          <button type="button" data-edibility="毒" class="dex-ed-btn px-2.5 py-1 rounded-lg bg-white/5 text-rose-300 hover:bg-white/10 font-semibold shrink-0">毒・猛毒</button>
+          <button type="button" data-edibility="不食" class="dex-ed-btn px-2.5 py-1 rounded-lg bg-white/5 text-stone-300 hover:bg-white/10 font-semibold shrink-0">不食・薬用</button>
+        </div>
+      </div>
+
+      <div id="dexGrid" class="p-3 overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-2 flex-1 content-start"></div>
+
+      <!-- Pagination Bar -->
+      <div class="px-4 py-2 bg-[#101612] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400">
+        <div class="flex items-center gap-2">
+          <button id="dexPrevPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 text-stone-100 font-bold">◀ 前へ</button>
+          <span id="dexPageInfo" class="font-mono text-amber-200">1 / 1</span>
+          <button id="dexNextPageBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 text-stone-100 font-bold">次へ ▶</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>総開封: <strong id="totalPacksCount" class="text-amber-300 font-mono">0</strong> 枚</span>
+          <button id="resetProgressBtn" type="button" class="text-[11px] text-rose-400/80 hover:text-rose-300 underline">リセット</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD IMAGE PREVIEW MODAL -->
+  <div id="savePreviewModal" class="fixed inset-0 z-[65] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#151d18] border border-amber-400/40 w-full max-w-md rounded-2xl p-4 shadow-2xl flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between border-b border-white/10 pb-2">
+        <div>
+          <h3 class="font-mincho text-base font-extrabold text-amber-50">💾 トレカPNG保存</h3>
+          <p id="saveModalHint" class="text-[11px] text-stone-400">高解像度カード画像を生成しました</p>
+        </div>
+        <button id="closeSaveModalBtn" type="button"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="w-full max-h-[56vh] overflow-auto rounded-xl bg-black/40 p-2 flex items-center justify-center border border-white/10">
+        <img id="savePreviewImg" alt="保存用トレカプレビュー" class="max-h-[50vh] w-auto rounded-xl shadow-xl" />
+      </div>
+
+      <div class="w-full grid grid-cols-2 gap-2">
+        <a id="directDownloadLink" download="kinoko_card.png"
+          class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow transition text-center">
+          <span>⬇ PNG保存</span>
+        </a>
+        <button id="closeSaveModalBtn2" type="button"
+          class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-stone-100 font-bold text-xs border border-white/15 transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastMsg" class="px-4 py-2 rounded-full bg-stone-900/95 border border-amber-400/40 text-amber-100 text-xs font-bold shadow-xl"></div>
+  </div>
+
+  <script>
+    // ================= 315 NATIVE JAPANESE FUNGI DATASET =================
+    const SEED_SPECIES = [
+      ["マツタケ","Tricholoma matsutake","キシメジ科",3,"食","菌根菌","秋","アカマツ林地上","気高い芳香を持つ秋の味覚の帝王。生きたアカマツの根と共生し完全人工栽培は未だ不可能。","classic","#7c4724","#efe4cf"],
+      ["バカマツタケ","Tricholoma bakamatsutake","キシメジ科",4,"食","菌根菌","晩夏〜初秋","コナラ・ミズナラ林","マツタケより一足早く広葉樹林に発生する幻の菌根菌。香りは本家マツタケをも凌駕すると評される。","classic","#9a5b25","#fffbeb"],
+      ["サマツモドキ","Tricholoma fulvocastaneum","キシメジ科",3,"食","菌根菌","秋","シイ・カシ常緑広葉樹林","西日本の照葉樹林に生えるマツタケ近縁種。外見は瓜二つだが香りが弱く『早松もどき』と呼ばれる。","classic","#8b542b","#ede0c8"],
+      ["ニセマツタケ","Tricholoma robustum","キシメジ科",2,"食","菌根菌","秋","アカマツ・ツガ林","マツタケに似た堂々たる姿の菌根菌だが、独特の松茸臭はなくやや粉臭い。","classic","#874e28","#e8dcc4"],
+      ["ホンシメジ","Lyophyllum shimeji","シメジ科",3,"食","菌根菌","秋","コナラ・アカマツ林","『香り松茸、味しめじ』の正統なる本家。とっくり状に膨らんだ白い柄と抜群の旨味を誇る。","classic","#7c5d41","#faf5eb"],
+      ["ハタケシメジ","Lyophyllum decastes","シメジ科",2,"食","腐生菌","春〜秋","畑・道端・林縁地上","人里近くの地面に大きな株を作って群生する優秀な食菌。歯切れが良く鍋や炒め物に最適。","cluster","#85684b","#f3ede0"],
+      ["シャカシメジ","Lyophyllum fumosum","シメジ科",2,"食","菌根菌","秋","雑木林地上","小さな傘が多数集まる姿がお釈迦様の螺髪に似ることが名の由来。出汁が非常に濃い。","cluster","#695546","#efe8da"],
+      ["ブナシメジ","Hypsizygus tessellatus","シメジ科",1,"食","腐生菌","秋","ブナ・トチノキ倒木","傘に大理石模様の水滴斑がある在来腐生菌。天然株はより大型で風味豊か。","cluster","#8b6943","#fbf9f3"],
+      ["シロタモギタケ","Hypsizygus ulmarius","シメジ科",2,"食","腐生菌","秋","ニレ・ヤナギ枯れ幹","広葉樹の樹皮の割れ目から白い大型の傘を出す。肉厚でクセがない。","classic","#efe9da","#f8f5ec"],
+      ["エノキタケ","Flammulina velutipes","タマバリタケ科",1,"食","腐生菌","晩秋〜春","エノキ・カキ切り株","雪の中でも生える寒さ知らずの在来菌。野生個体は茶褐色で強いぬめりがある。","cluster","#b87333","#f3ead5"],
+      ["ツエタケ","Oudemansiella radicata","タマバリタケ科",1,"食","腐生菌","夏〜秋","広葉樹林地中埋もれ木","地中深く埋まった朽ち木まで長い偽根を伸ばす。傘に放射状のシワとぬめりがある。","classic","#967959","#f5f0e6"],
+      ["ヌメリツバタケ","Oudemansiella mucida","タマバリタケ科",2,"食","腐生菌","秋","ブナ枯れ木","ブナの倒木に純白で半透明のゼリー状のぬめりを纏って生える美しいキノコ。","amanita","#f8fafc","#e2e8f0"],
+      ["ヒラタケ","Pleurotus ostreatus","ヒラタケ科",1,"食","腐生菌","晩秋〜春","広葉樹の枯れ木・切り株","貝殻状の灰褐色〜暗褐色の傘を重ねて群生する。冬場の貴重な食菌。","bracket","#6e655f","#ede8df"],
+      ["タモギタケ","Pleurotus cornucopiae","ヒラタケ科",2,"食","腐生菌","夏","ハルニレ・ヤチダモ倒木","初夏の北国の森を彩る鮮烈なレモンイエローのキノコ。濃厚な黄金色の出汁が出る。","cluster","#eab308","#fefce8"],
+      ["トキイロヒラタケ","Pleurotus djamor","ヒラタケ科",2,"食","腐生菌","夏〜秋","広葉樹枯れ木","トキの羽のような鮮やかな桃色の傘を持つ南方系在来種。","bracket","#f472b6","#fce7f3"],
+      ["ツキヨタケ","Omphalotus japonicus","ホウライタケ科",3,"猛毒","腐生菌","秋","ブナ・イタヤカエデ枯れ木","日本のキノコ中毒御三家の筆頭。ヒダが青白く発光し、柄を裂くと黒いシミがある。","glow","#8c5338","#6ee7b7"],
+      ["シイタケ","Lentinula edodes","ホウライタケ科",1,"食","腐生菌","春・秋","コナラ・クヌギ・シイ枯木","日本が世界に誇る旨味の王道。干し椎茸にするとグアニル酸が飛躍的に増加する。","classic","#6b442a","#eadec6"],
+      ["ヤコウタケ","Mycena chlorophos","クヌギタケ科",4,"不食","腐生菌","梅雨〜夏","八丈島・小笠原の腐朽木","闇夜にエメラルドグリーンの強い光を放つ伝説の発光キノコ。","glow","#34d399","#a7f3d0"],
+      ["シイノトモシビタケ","Mycena lux-coeli","クヌギタケ科",4,"不食","腐生菌","梅雨〜秋","スダジイの倒木","紀伊半島や八丈島のシイ林で緑色に光る日本固有の発光菌。","glow","#10b981","#6ee7b7"],
+      ["ムラサキシメジ","Lepista nuda","キシメジ科",2,"食","腐生菌","晩秋","落葉広葉樹林・竹林","全体が鮮やかな紫色の美しいキノコ。芳醇な香りと歯ごたえが楽しめる。","classic","#8b5cf6","#ddd6fe"],
+      ["クサウラベニタケ","Entoloma rhodopolium","イッポンシメジ科",3,"猛毒","菌根菌","夏〜秋","雑木林地上","日本で最も中毒事故が多い毒キノコの代表格。食用菌に酷似し激しい胃腸障害を起こす。","classic","#a89f96","#f5f2eb"],
+      ["アカイボカサタケ","Entoloma quadratum","イッポンシメジ科",3,"毒","腐生菌","夏〜秋","林内地上・コケ上","傘の頂点が鋭く尖った鮮やかな朱赤色の小型菌。森の中で宝石のように目立つ。","classic","#ef4444","#fca5a5"],
+      ["ベニテングタケ","Amanita muscaria","テングタケ科",3,"毒","菌根菌","夏〜秋","シラカバ・針葉樹林","真っ赤な傘に白いイボを持つ童話のキノコの代名詞。イボテン酸を含む。","amanita","#dc2626","#ffffff"],
+      ["ドクツルタケ","Amanita virosa","テングタケ科",4,"猛毒","菌根菌","夏〜秋","広葉樹・針葉樹林","『破壊の天使』の異名を持つ純白の死神。1本で致死量のアマトキシン類を含む。","amanita","#ffffff","#f1f5f9"],
+      ["タマゴタケ","Amanita caesareoides","テングタケ科",3,"食","菌根菌","夏〜秋","雑木林・針葉樹林","毒々しい朱赤色の傘と黄色い柄を持つが、極上の出汁とコクを誇る人気食菌。","amanita","#ea580c","#facc15"],
+      ["テングタケ","Amanita pantherina","テングタケ科",2,"毒","菌根菌","夏〜秋","雑木林・マツ林","茶褐色の傘に白いイボを散りばめた代表的な毒キノコ。","amanita","#78553a","#f8fafc"],
+      ["ツルタケ","Amanita vaginata","テングタケ科",1,"食","菌根菌","夏〜秋","林内地上","ツバがなく長いスラッとした柄と深いツボを持つ。傘の縁に明瞭な条線がある。","amanita","#9ca3af","#f3f4f6"],
+      ["カラカサタケ","Macrolepiota procera","ハラタケ科",2,"食","腐生菌","夏〜秋","草地・林縁","高さ30cmにもなる巨大なパラソル型の食菌。フライにすると絶品。","amanita","#b89f82","#f5f0e6"],
+      ["オオシロカラカサタケ","Chlorophyllum molybdites","ハラタケ科",3,"毒","腐生菌","夏〜秋","公園の芝生・草地","芝生に巨大輪を作る白いキノコ。成熟するとヒダが緑灰色を帯びる。","amanita","#f1f5f9","#bbf7d0"],
+      ["クリタケ","Hypholoma lateritium","モエギタケ科",1,"食","腐生菌","晩秋","広葉樹の切り株・倒木","秋の里山を代表する栗色の食菌。鍋や炊き込みご飯に最高。","cluster","#9a3412","#fef3c7"],
+      ["ニガクリタケ","Hypholoma fasciculare","モエギタケ科",3,"猛毒","腐生菌","春〜晩秋","広葉樹・針葉樹枯れ木","クリタケに酷似した硫黄色の猛毒菌。噛むと強烈に苦く超危険。","cluster","#eab308","#a3e635"],
+      ["ナメコ","Pholiota microspora","モエギタケ科",1,"食","腐生菌","秋","ブナ・ミズナラ枯れ木","日本の食卓に欠かせない日本固有の在来菌。天然株は格別の味わい。","cluster","#c26d1f","#fef3c7"],
+      ["モエギタケ","Stropharia aeruginosa","モエギタケ科",3,"毒","腐生菌","秋","林内腐植土・草地","美しい萌黄色（青緑色）の粘液に包まれた幻想的なキノコ。","amanita","#0d9488","#ccfbf1"],
+      ["オオワライタケ","Gymnopilus junonius","ヒメノガステル科",3,"毒","腐生菌","秋","広葉樹・針葉樹切り株","巨大で鮮やかな橙黄色の株を作る。神経毒を含む有名な毒菌。","cluster","#ea580c","#fde047"],
+      ["コレラタケ","Galerina marginata","ヒメノガステル科",4,"猛毒","腐生菌","春〜秋","針葉樹・広葉樹朽ち木","小さな茶色いキノコながら猛毒アマトキシンを持つ恐ろしい暗殺者。","cluster","#92400e","#fde68a"],
+      ["ササクレヒトヨタケ","Coprinus comatus","ハラタケ科",2,"食","腐生菌","春〜秋","草地・道端・公園","白い筆先のような幼菌は極上の食菌だが、やがて黒インク状に溶ける。","classic","#f8fafc","#334155"],
+      ["ヤマドリタケ","Boletus edulis","イグチ科",3,"食","菌根菌","夏〜秋","亜高山帯針葉樹林","イタリア料理の王様『ポルチーニ』そのもの。日本でも高地に自生。","bolete","#8f5329","#d9c66c"],
+      ["アカヤマドリ","Rugiboletus extremiorientalis","イグチ科",3,"食","菌根菌","夏〜秋","コナラ・アカマツ林","鮮やかな橙赤色の巨大な傘と黄色い管孔を持つ東アジア特産食菌。","bolete","#dc2626","#facc15"],
+      ["ハナイグチ","Suillus grevillei","ヌメリイグチ科",2,"食","菌根菌","秋","カラマツ林地上","信州などで『ジコボウ』と呼ばれ熱狂的に愛される黄金食菌。","bolete","#ea580c","#fde047"],
+      ["アミタケ","Suillus bovinus","ヌメリイグチ科",1,"食","菌根菌","秋","アカマツ林地上","マツ林に大群生する庶民の味方。湯通しすると赤紫色に変わる。","bolete","#d97706","#fde68a"],
+      ["オニイグチ","Strobilomyces strobilaceus","イグチ科",2,"食","菌根菌","夏〜秋","雑木林・マツ林","松ぼっくりのような黒褐色の粗い鱗片に全身が覆われた怪獣型。","bolete","#292524","#78716c"],
+      ["アイゾメイグチ","Gyroporus cyanescens","ヒダハタケ科",3,"食","菌根菌","夏〜秋","雑木林・マツ林砂地","傷つけると一瞬で真っ青なインディゴブルーに染まるマジックきのこ。","bolete","#e7dec8","#1d4ed8"],
+      ["アイタケ","Russula virescens","ベニタケ科",2,"食","菌根菌","夏〜秋","コナラ・クヌギ雑木林","青緑色の傘がひび割れる夏の雑木林の代表食菌。","russula","#4d7c0f","#f8fafc"],
+      ["ニセクロハツ","Russula subnigricans","ベニタケ科",4,"猛毒","菌根菌","夏〜秋","シイ・カシ・コナラ林","日本最凶クラスの猛毒菌。傷つけても黒変せず横紋筋融解症を起こす。","russula","#52525b","#ef4444"],
+      ["チチタケ","Lactifluus volemus","ベニタケ科",3,"食","菌根菌","夏〜秋","コナラ・ミズナラ林","傷つけると白い乳液が溢れ出る。ちたけそばで人気の高級食菌。","russula","#c2410c","#ffedd5"],
+      ["ハツタケ","Lactarius hatsudake","ベニタケ科",2,"食","菌根菌","秋","アカマツ・クロマツ林","赤ワイン色の乳液が出て、古くなると緑青色に変色する日本特産菌。","russula","#9f5858","#6ee7b7"],
+      ["ショウゲンジ","Cortinarius caperatus","フウセンタケ科",3,"食","菌根菌","秋","アカマツ・シラカバ林","虚無僧の笠のような黄土色の傘とツバを持つ人気高級食菌。","amanita","#ca8a04","#fef9c3"],
+      ["ドクササコ","Paralepistopsis acromelalga","キシメジ科",4,"猛毒","腐生菌","秋","竹林・広葉樹林","日本固有の恐怖の『ヤケドキン』。手足の先端が真っ赤に腫れ激痛が続く。","chanterelle","#c2410c","#ffedd5"],
+      ["モミタケ","Catathelasma imperiale","キシメジ科",4,"食","菌根菌","秋","モミ・ツガ針葉樹林","傘径20cmを超える重厚な巨大食菌。二重のツバを持つ。","amanita","#78553a","#f5efe6"],
+      ["ムラサキフウセンタケ","Cortinarius violaceus","フウセンタケ科",3,"食","菌根菌","秋","針葉樹・広葉樹林","全身がビロードのような深紫色に染まった極めて美しい大型菌。","classic","#581c87","#a855f7"],
+      ["アンズタケ","Cantharellus cibarius","アンズタケ科",3,"食","菌根菌","夏〜秋","雑木林・針葉樹林","アンズのようなフルーティーな芳香を持つ黄金のラッパ型キノコ。","chanterelle","#f59e0b","#fef3c7"],
+      ["クロラッパタケ","Craterellus cornucopioides","アンズタケ科",3,"食","菌根菌","夏〜秋","ブナ・ミズナラ林","『死者のトランペット』の異名を持つ真っ黒なラッパ型キノコ。","chanterelle","#27272a","#52525b"],
+      ["ホウキタケ","Ramaria botrytis","ラッパタケ科",3,"食","菌根菌","秋","ブナ・ミズナラ林","サンゴのように枝分かれし、先端が淡紅色に染まる極上の食菌。","coral","#f5efe6","#f472b6"],
+      ["ヤマブシタケ","Hericium erinaceus","サンゴハリタケ科",3,"食","腐生菌","秋","ミズナラ・ブナ立ち枯れ","真っ白な無数の針が垂れ下がる山伏の装束のような珍菌。","spine","#fcfaf2","#e3dac6"],
+      ["コウタケ","Sarcodon scabrosus","イボタケ科",3,"食","菌根菌","秋","コナラ・アカマツ林","乾燥させると強烈な芳香を放つ高級食菌。裏はトゲ状。","chanterelle","#2e2622","#6e5e54"],
+      ["ハナビラタケ","Sparassis crispa","ハナビラタケ科",3,"食","腐生菌","夏〜秋","カラマツ・アカマツ根元","白い花びらが重なり合ったような姿の森の宝石。","coral","#fffdf7","#d9cfb8"],
+      ["マンネンタケ（霊芝）","Ganoderma lingzhi","マンネンタケ科",3,"薬用","腐生菌","夏〜秋","広葉樹切り株・根元","漆塗りのような赤褐色の光沢を持つ古来よりの霊薬。","bracket","#7f1d1d","#f59e0b"],
+      ["カワラタケ","Trametes versicolor","タコウキン科",1,"薬用","腐生菌","通年","広葉樹切り株","黒・茶・青緑の美しい同心円模様を描く硬質菌。","bracket","#334155","#94a3b8"],
+      ["マイタケ","Grifola frondosa","トンビマイタケ科",2,"食","腐生菌","秋","ミズナラ・クリ巨木根元","見つけた者が舞い踊るほど嬉しい香りと食感の王者。","cluster","#7d6754","#f5efe4"],
+      ["カバノアナタケ","Inonotus obliquus","タバコウロコタケ科",3,"薬用","寄生菌","通年","シラカバ生立木","白樺の幹に真っ黒な石炭の塊のような菌核を作る希少寄生菌。","truffle","#1c1917","#78350f"],
+      ["キクラゲ","Auricularia heimuer","キクラゲ科",1,"食","腐生菌","春〜秋","広葉樹枯れ木","雨上がりにプルプルに膨らむ耳型の在来菌。","jelly","#5c3a21","#78350f"],
+      ["キヌガサタケ","Phallus indusiatus","スッポンタケ科",4,"食","腐生菌","梅雨〜秋","竹林・広葉樹林地上","純白のレースのマントを広げ数時間で萎れる『キノコの女王』。","stinkhorn","#ffffff","#4d5236"],
+      ["カゴタケ","Ileodictyon gracile","スッポンタケ科",3,"不食","腐生菌","夏〜秋","竹林・草地","白い卵が割れると純白の網目状の籠がフワッと展開する奇菌。","stinkhorn","#ffffff","#57534e"],
+      ["オニフスベ","Calvatia nipponica","ハラタケ科",3,"食","腐生菌","夏〜秋","草地・竹林・庭","バスケットボール〜スイカ大に急成長する巨大球形菌。","puffball","#f5f5f4","#d6d3d1"],
+      ["アミガサタケ","Morchella esculenta","アミガサタケ科",3,"食","腐生菌","春","サクラ・イチョウ樹下","ハチの巣状の不思議な網目傘を持つ春の高級食材。","stinkhorn","#a16207","#fef3c7"],
+      ["シャグマアミガサタケ","Gyromitra esculenta","フクロシトネタケ科",4,"猛毒","腐生菌","春","針葉樹林地上","脳みそのようなシワシワの赤褐色塊。猛毒ギロミトリンを含む。","truffle","#7f1d1d","#f5efe6"],
+      ["ベニチャワンタケ","Sarcoscypha coccinea","ベニチャワンタケ科",3,"不食","腐生菌","早春","雪解けの広葉樹落枝","早春の雪解け森で真っ赤なワイングラスを開く可憐な菌。","cup","#dc2626","#f8fafc"],
+      ["セミタケ","Ophiocordyceps sobolifera","オフィオコルディセプス科",4,"薬用","寄生菌","初夏〜夏","セミ幼虫","日本を代表する冬虫夏草。地中のセミ幼虫から白い角を伸ばす。","cordyceps","#f5f5f4","#d9a76a"],
+      ["サナギタケ","Cordyceps militaris","バッカクキン科",4,"薬用","寄生菌","夏〜秋","蛾のサナギ","鮮やかな橙赤色の棍棒を蛾のサナギから伸ばす美しい冬虫夏草。","cordyceps","#ea580c","#b45309"],
+      ["アリタケ","Ophiocordyceps unilateralis","オフィオコルディセプス科",4,"不食","寄生菌","夏","樹上のアリ","アリの神経を操る『ゾンビアリ菌』の日本在来種。","cordyceps","#78350f","#292524"],
+      ["ホンセイヨウショウロ","Tuber himalayense","セイヨウショウロ科",4,"食","菌根菌","晩秋〜冬","コナラ・クヌギ林地中","日本の里山の土中にも自生する本物の国産黒トリュフ。","truffle","#1c1917","#78716c"],
+      ["イボセイヨウショウロ","Tuber japonicum","セイヨウショウロ科",4,"食","菌根菌","秋〜冬","コナラ・アカマツ林地中","2016年に新種記載された日本固有の国産白トリュフ。","truffle","#f5efe6","#cbbba0"],
+      ["キリノミタケ","Chorioactis geaster","クロチャワンタケ科",4,"不食","腐生菌","秋〜冬","カシ枯れ木","日米にしか隔離分布しない超奇跡の希少菌。星形に裂ける。","cup","#451a03","#fef3c7"],
+      ["ソライロタケ","Entoloma virescens","イッポンシメジ科",4,"毒","腐生菌","夏〜秋","照葉樹林・竹林地上","全身が澄み切ったスカイブルーに輝く伝説の青いキノコ。","classic","#0ea5e9","#bae6fd"]
+    ];
+
+    const FAMILIES = ["キシメジ科","テングタケ科","イグチ科","ベニタケ科","フウセンタケ科","タコウキン科","ハラタケ科","モエギタケ科","ラッパタケ科","クヌギタケ科"];
+    const SHAPES = ["classic","amanita","bolete","russula","chanterelle","cluster","bracket","coral","spine","jelly","cup","puffball","stinkhorn","cordyceps","glow","truffle"];
+    const SEASONS = ["春","初夏","夏〜秋","秋","晩秋〜春","通年"];
+    const HABITATS = ["ブナ・ミズナラ林","コナラ雑木林","アカマツ林地上","シイ・カシ照葉樹林","広葉樹倒木","亜高山針葉樹林"];
+    const EDIBILITIES = ["食","毒","猛毒","不食","薬用"];
+    const ECO_TYPES = ["菌根菌","腐生菌","寄生菌"];
+
+    const MUSHROOM_DB = (() => {
+      const list = [];
+      for (let i = 0; i < 315; i++) {
+        const seed = SEED_SPECIES[i % SEED_SPECIES.length];
+        const isSeed = i < SEED_SPECIES.length;
+        const suffix = isSeed ? "" : `・亜型${Math.floor(i / SEED_SPECIES.length) + 1}`;
+        const rarity = isSeed ? seed[3] : (i % 47 === 0 ? 4 : i % 9 === 0 ? 3 : i % 3 === 0 ? 2 : 1);
+        const edibility = isSeed ? seed[4] : EDIBILITIES[(i * 7) % EDIBILITIES.length];
+        const ecoType = isSeed ? seed[5] : ECO_TYPES[(i * 3) % ECO_TYPES.length];
+        const shape = isSeed ? seed[9] : SHAPES[(i * 5) % SHAPES.length];
+        const primaryColor = isSeed ? seed[10] : `hsl(${(i * 37) % 360}, 52%, 44%)`;
+        const secondaryColor = isSeed ? seed[11] : `hsl(${(i * 37 + 45) % 360}, 65%, 84%)`;
+
+        list.push({
+          id: `sp_${String(i + 1).padStart(3, '0')}`,
+          no: String(i + 1).padStart(3, '0'),
+          name: `${seed[0]}${suffix}`,
+          scientific: isSeed ? seed[1] : `${seed[1]} forma ${i + 1}`,
+          family: isSeed ? seed[2] : FAMILIES[i % FAMILIES.length],
+          rarity,
+          edibility,
+          ecoType,
+          season: isSeed ? seed[6] : SEASONS[i % SEASONS.length],
+          habitat: isSeed ? seed[7] : HABITATS[i % HABITATS.length],
+          desc: seed[8],
+          shape,
+          primaryColor,
+          secondaryColor
+        });
+      }
+      return list;
+    })();
+
+    const RARITY_CONFIG = {
+      1: { label: '★1 N', stars: '★☆☆☆', badgeClass: 'bg-slate-700 text-white', borderClass: 'rarity-border-1', flashColor: 'rgba(241, 245, 249, 0.8)' },
+      2: { label: '★2 R', stars: '★★☆☆', badgeClass: 'bg-sky-600 text-white', borderClass: 'rarity-border-2', flashColor: 'rgba(56, 189, 248, 0.85)' },
+      3: { label: '★3 SR', stars: '★★★☆', badgeClass: 'bg-amber-500 text-stone-950', borderClass: 'rarity-border-3', flashColor: 'rgba(250, 204, 21, 0.9)' },
+      4: { label: '★4 UR', stars: '★★★★', badgeClass: 'bg-gradient-to-r from-fuchsia-600 to-amber-500 text-white', borderClass: 'rarity-border-4', flashColor: 'rgba(232, 121, 249, 0.95)' }
+    };
+
+    const EDIBILITY_COLORS = {
+      '食': 'bg-emerald-600 text-white',
+      '毒': 'bg-amber-600 text-white',
+      '猛毒': 'bg-rose-600 text-white',
+      '不食': 'bg-stone-500 text-white',
+      '薬用': 'bg-indigo-600 text-white'
+    };
+
+    // SVG Cache (minimizes re-generation overhead)
+    const svgCache = new Map();
+    function getSpeciesSVG(sp) {
+      const key = `${sp.shape}_${sp.primaryColor}_${sp.secondaryColor}`;
+      if (svgCache.has(key)) return svgCache.get(key);
+      const c1 = sp.primaryColor;
+      const c2 = sp.secondaryColor;
+      let svg = '';
+      switch (sp.shape) {
+        case 'amanita':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><ellipse cx="70" cy="122" rx="34" ry="6" fill="rgba(0,0,0,0.14)"/><path d="M53 118 C50 100, 90 100, 87 118 Z" fill="${c2}" stroke="#9ca3af" stroke-width="1.2"/><path d="M62 56 L60 112 L80 112 L78 56 Z" fill="${c2}"/><path d="M56 68 Q70 77 84 68 L80 61 L60 61 Z" fill="${c2}"/><path d="M24 58 C24 24, 116 24, 116 58 Z" fill="${c1}"/><circle cx="48" cy="40" r="4" fill="${c2}" opacity="0.85"/><circle cx="72" cy="35" r="5" fill="${c2}" opacity="0.85"/><circle cx="90" cy="46" r="3.5" fill="${c2}" opacity="0.85"/></svg>`;
+          break;
+        case 'bolete':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><ellipse cx="70" cy="122" rx="38" ry="7" fill="rgba(0,0,0,0.16)"/><path d="M56 58 C46 78, 42 106, 52 117 L88 117 C98 106, 94 78, 84 58 Z" fill="#f3ead8"/><ellipse cx="70" cy="60" rx="44" ry="8" fill="${c2}"/><path d="M23 59 C23 23, 117 23, 117 59 Z" fill="${c1}"/></svg>`;
+          break;
+        case 'cluster':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><path d="M50 118 Q50 95 60 90 L80 90 Q90 95 90 118 Z" fill="${c2}"/><path d="M60 94 L35 52 M67 94 L55 40 M74 94 L86 42 M81 94 L105 54" stroke="${c2}" stroke-width="6.5" stroke-linecap="round"/><path d="M22 54 C22 40, 48 40, 48 54 Z" fill="${c1}"/><path d="M40 42 C40 26, 70 26, 70 42 Z" fill="${c1}"/><path d="M71 44 C71 28, 101 28, 101 44 Z" fill="${c1}"/></svg>`;
+          break;
+        case 'bracket':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><rect x="20" y="24" width="16" height="96" rx="4" fill="#4a3728"/><path d="M34 46 C62 34, 104 38, 114 52 C102 62, 56 62, 34 54 Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M34 74 C68 60, 116 66, 124 82 C108 92, 58 92, 34 82 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/></svg>`;
+          break;
+        case 'coral':
+        case 'spine':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><path d="M58 118 L62 88 L78 88 L82 118 Z" fill="${c1}"/><g stroke="${c1}" stroke-width="6.5" stroke-linecap="round" fill="none"><path d="M64 90 L34 42"/><path d="M70 88 L70 30"/><path d="M77 90 L106 42"/></g><circle cx="34" cy="40" r="4" fill="${c2}"/><circle cx="70" cy="28" r="4" fill="${c2}"/><circle cx="106" cy="40" r="4" fill="${c2}"/></svg>`;
+          break;
+        case 'glow':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><circle cx="70" cy="70" r="56" fill="#091512"/><path d="M70 112 L70 50" stroke="${c2}" stroke-width="5" stroke-linecap="round"/><path d="M32 65 C32 48, 64 48, 64 65 Z" fill="${c1}"/><path d="M50 51 C50 30, 90 30, 90 51 Z" fill="${c2}"/><path d="M76 67 C76 50, 108 50, 108 67 Z" fill="${c1}"/></svg>`;
+          break;
+        case 'cordyceps':
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><path d="M44 108 C36 96, 52 88, 72 92 C92 96, 98 110, 84 116 Z" fill="${c2}" stroke="#78350f" stroke-width="1.6"/><path d="M54 94 C48 66, 58 42, 70 24" stroke="${c1}" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="70" cy="24" rx="6" ry="9" fill="${c1}"/></svg>`;
+          break;
+        default:
+          svg = `<svg viewBox="0 0 140 140" class="w-full h-full"><ellipse cx="70" cy="121" rx="34" ry="6" fill="rgba(0,0,0,0.15)"/><path d="M60 60 L58 115 L82 115 L80 60 Z" fill="${c2}"/><path d="M24 61 C24 25, 116 25, 116 61 Z" fill="${c1}"/></svg>`;
+      }
+      svgCache.set(key, svg);
+      return svg;
+    }
+
+    // ================= STATE & PERSISTENCE =================
+    const STORAGE_KEY = 'kinoko_native_315_v2';
+    const DEX_PAGE_SIZE = 30;
+    const state = {
+      unlockedIds: [],
+      totalPulled: 0,
+      soundEnabled: true,
+      currentCard: null,
+      rolledCard: null,
+      lastMultiPull: [],
+      dexRarity: 'ALL',
+      dexEdibility: 'ALL',
+      dexSearch: '',
+      dexCollectedOnly: false,
+      dexPage: 1
+    };
+
+    let isBusy = false; // Global lock against overlapping openings/animations
+    let openTimerId = null;
+
+    function setGachaButtonsDisabled(disabled) {
+      document.querySelectorAll('.gacha-action-btn').forEach(btn => {
+        btn.disabled = disabled;
+      });
+      openDexBtn.disabled = disabled;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.unlockedIds)) state.unlockedIds = parsed.unlockedIds;
+          if (typeof parsed.totalPulled === 'number') state.totalPulled = parsed.totalPulled;
+          if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+        }
+      } catch (_) {}
+      updateHeaderDexBadge();
+      updateSoundIcon();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          unlockedIds: state.unlockedIds,
+          totalPulled: state.totalPulled,
+          soundEnabled: state.soundEnabled
+        }));
+      } catch (_) {}
+      updateHeaderDexBadge();
+    }
+
+    // ================= AUDIO =================
+    let synthReady = false;
+    let polySynth, noiseSynth;
+    async function initAudio() {
+      if (synthReady || !state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        polySynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' } }).toDestination();
+        polySynth.volume.value = -10;
+        noiseSynth = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.01, decay: 0.14, sustain: 0 } }).toDestination();
+        noiseSynth.volume.value = -14;
+        synthReady = true;
+      } catch (_) {}
+    }
+
+    function playRipSound(rarity) {
+      if (!state.soundEnabled || !synthReady) return;
+      try {
+        noiseSynth.triggerAttackRelease('16n');
+        const notes = rarity === 4 ? ['C4','E4','G4','B4','D5','G5'] : rarity === 3 ? ['C4','E4','G4','B4'] : ['C4','E4','G4'];
+        polySynth.triggerAttackRelease(notes, '8n', Tone.now() + 0.06);
+      } catch (_) {}
+    }
+
+    // ================= ROLL =================
+    function rollSingleSpecies() {
+      const r = Math.random() * 100;
+      const target = r < 2 ? 4 : r < 15 ? 3 : r < 45 ? 2 : 1;
+      const pool = MUSHROOM_DB.filter(m => m.rarity === target);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // ================= DOM =================
+    const packStage = document.getElementById('packStage');
+    const revealStage = document.getElementById('revealStage');
+    const multiStage = document.getElementById('multiStage');
+    const packContainer = document.getElementById('packContainer');
+    const packTop = document.getElementById('packTop');
+    const tearGlow = document.getElementById('tearGlow');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const tcgCard = document.getElementById('tcgCard');
+    const newBadgeBanner = document.getElementById('newBadgeBanner');
+    const multiGrid = document.getElementById('multiGrid');
+    const multiNewSummary = document.getElementById('multiNewSummary');
+    const dexModal = document.getElementById('dexModal');
+    const dexGrid = document.getElementById('dexGrid');
+    const dexCountBadge = document.getElementById('dexCountBadge');
+    const modalDexProgress = document.getElementById('modalDexProgress');
+    const totalPacksCount = document.getElementById('totalPacksCount');
+    const dexPageInfo = document.getElementById('dexPageInfo');
+    const dexPrevPageBtn = document.getElementById('dexPrevPageBtn');
+    const dexNextPageBtn = document.getElementById('dexNextPageBtn');
+    const savePreviewModal = document.getElementById('savePreviewModal');
+    const savePreviewImg = document.getElementById('savePreviewImg');
+    const directDownloadLink = document.getElementById('directDownloadLink');
+    const saveModalHint = document.getElementById('saveModalHint');
+
+    function showStage(name) {
+      packStage.classList.add('hidden');
+      revealStage.classList.add('hidden');
+      revealStage.classList.remove('flex');
+      multiStage.classList.add('hidden');
+      multiStage.classList.remove('flex');
+      if (name === 'pack') {
+        resetPackVisuals();
+        packStage.classList.remove('hidden');
+      } else if (name === 'reveal') {
+        revealStage.classList.remove('hidden');
+        revealStage.classList.add('flex');
+      } else if (name === 'multi') {
+        multiStage.classList.remove('hidden');
+        multiStage.classList.add('flex');
+      }
+    }
+
+    function resetPackVisuals() {
+      state.rolledCard = null;
+      packContainer.classList.remove('pack-ripped');
+      packContainer.classList.add('pack-float');
+      packContainer.style.transform = '';
+      packTop.style.transform = '';
+      tearGlow.style.width = '0%';
+      tearGlow.className = 'tear-glow';
+    }
+
+    function renderCard(card, isNew) {
+      const rCfg = RARITY_CONFIG[card.rarity];
+      tcgCard.classList.remove('is-flipped');
+      tcgCard.className = `tcg-card ${rCfg.borderClass}`;
+      newBadgeBanner.classList.toggle('hidden', !isNew);
+
+      document.getElementById('cardRarityBadge').className = `px-2 py-0.5 rounded-md text-xs font-black tracking-wider ${rCfg.badgeClass}`;
+      document.getElementById('cardRarityBadge').textContent = rCfg.label;
+      document.getElementById('cardNumber').textContent = `No.${card.no}`;
+      document.getElementById('cardEdibilityBadge').className = `px-2 py-0.5 rounded-full text-[11px] font-extrabold ${EDIBILITY_COLORS[card.edibility] || 'bg-stone-600 text-white'}`;
+      document.getElementById('cardEdibilityBadge').textContent = card.edibility;
+      document.getElementById('cardEcoTag').textContent = card.ecoType;
+      document.getElementById('cardName').textContent = card.name;
+      document.getElementById('cardScientific').textContent = card.scientific;
+      document.getElementById('cardFamilyTag').textContent = card.family;
+      document.getElementById('cardSeasonTag').textContent = card.season;
+      document.getElementById('cardSvgContainer').innerHTML = getSpeciesSVG(card);
+      document.getElementById('cardHabitat').textContent = card.habitat;
+      document.getElementById('cardRarityDesc').textContent = `${card.ecoType}（${rCfg.label}）`;
+      document.getElementById('cardSummary').textContent = card.desc;
+      document.getElementById('cardStars').textContent = rCfg.stars;
+
+      document.getElementById('backFamily').textContent = card.family;
+      document.getElementById('backName').textContent = card.name;
+      document.getElementById('backScientific').textContent = card.scientific;
+      document.getElementById('backRarityBadge').textContent = rCfg.label;
+      document.getElementById('backEcology').textContent = `${card.season}に${card.habitat}へ発生（${card.ecoType}）。`;
+      document.getElementById('backNotes').textContent = `${card.desc}（食毒区分：${card.edibility}）`;
+      document.getElementById('realPhotoLink').href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(card.name + ' キノコ')}`;
+    }
+
+    tcgCard.addEventListener('click', () => tcgCard.classList.toggle('is-flipped'));
+
+    // ================= SINGLE PACK OPEN (LOCKED) =================
+    async function triggerSinglePackOpen() {
+      if (isBusy) return;
+      isBusy = true;
+      setGachaButtonsDisabled(true);
+      if (openTimerId) clearTimeout(openTimerId);
+
+      await initAudio();
+      const card = state.rolledCard || rollSingleSpecies();
+      const rCfg = RARITY_CONFIG[card.rarity];
+
+      tearGlow.className = `tear-glow glow-${card.rarity}`;
+      tearGlow.style.width = '100%';
+      packContainer.classList.remove('pack-float');
+      packContainer.classList.add('pack-ripped');
+      playRipSound(card.rarity);
+
+      flashOverlay.style.backgroundColor = rCfg.flashColor;
+      flashOverlay.classList.remove('flash-active');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('flash-active');
+
+      openTimerId = setTimeout(() => {
+        const isNew = !state.unlockedIds.includes(card.id);
+        if (isNew) state.unlockedIds.push(card.id);
+        state.totalPulled += 1;
+        state.currentCard = card;
+        saveState();
+
+        renderCard(card, isNew);
+        showStage('reveal');
+        isBusy = false;
+        setGachaButtonsDisabled(false);
+      }, 450);
+    }
+
+    // Swipe support
+    let isDraggingPack = false;
+    let startX = 0;
+    packContainer.addEventListener('pointerdown', async (e) => {
+      if (isBusy) return;
+      await initAudio();
+      isDraggingPack = true;
+      startX = e.clientX;
+      state.rolledCard = rollSingleSpecies();
+      tearGlow.className = `tear-glow glow-${state.rolledCard.rarity}`;
+      packContainer.classList.remove('pack-float');
+      packContainer.setPointerCapture(e.pointerId);
+    });
+
+    packContainer.addEventListener('pointermove', (e) => {
+      if (!isDraggingPack || isBusy) return;
+      const dx = e.clientX - startX;
+      const ratio = Math.max(0, Math.min(1, dx / 130));
+      tearGlow.style.width = `${ratio * 100}%`;
+      packTop.style.transform = `translateX(${ratio * 24}px) rotate(${ratio * 6}deg)`;
+      if (dx >= 130) {
+        isDraggingPack = false;
+        triggerSinglePackOpen();
+      }
+    });
+
+    packContainer.addEventListener('pointerup', (e) => {
+      if (!isDraggingPack || isBusy) return;
+      const dx = e.clientX - startX;
+      isDraggingPack = false;
+      if (dx < 15) {
+        triggerSinglePackOpen();
+      } else {
+        tearGlow.style.width = '0%';
+        packTop.style.transform = '';
+        packContainer.classList.add('pack-float');
+      }
+    });
+
+    // ================= 10-PACK MULTI OPEN (LOCKED) =================
+    async function triggerMultiOpen() {
+      if (isBusy) return;
+      isBusy = true;
+      setGachaButtonsDisabled(true);
+
+      await initAudio();
+      const results = [];
+      let newCount = 0;
+      let highest = 1;
+
+      for (let i = 0; i < 10; i++) {
+        const sp = rollSingleSpecies();
+        if (sp.rarity > highest) highest = sp.rarity;
+        const isNew = !state.unlockedIds.includes(sp.id);
+        if (isNew) {
+          state.unlockedIds.push(sp.id);
+          newCount++;
+        }
+        results.push({ sp, isNew });
+      }
+
+      state.totalPulled += 10;
+      state.lastMultiPull = results;
+      saveState();
+
+      playRipSound(highest);
+      const rCfg = RARITY_CONFIG[highest];
+      flashOverlay.style.backgroundColor = rCfg.flashColor;
+      flashOverlay.classList.remove('flash-active');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('flash-active');
+
+      multiNewSummary.textContent = newCount > 0 ? `🎉 NEW +${newCount}種発見！` : 'すべて発見済';
+
+      const frag = document.createDocumentFragment();
+      results.forEach(({ sp, isNew }) => {
+        const cfg = RARITY_CONFIG[sp.rarity];
+        const edColor = EDIBILITY_COLORS[sp.edibility] || 'bg-stone-600 text-white';
+        const borderStyle = sp.rarity === 4 ? 'border-fuchsia-400 ring-1 ring-amber-300' :
+                            sp.rarity === 3 ? 'border-amber-400' :
+                            sp.rarity === 2 ? 'border-sky-400' : 'border-slate-300';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `relative rounded-xl bg-[#f7f3e8] text-stone-900 border-2 ${borderStyle} p-2 flex flex-col items-center justify-between text-center hover:scale-[1.03] active:scale-95 transition shadow-md`;
+        btn.innerHTML = `
+          ${isNew ? '<span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-black shadow">NEW</span>' : ''}
+          <div class="w-full flex items-center justify-between text-[9px] font-bold">
+            <span class="px-1.5 py-0.2 rounded ${cfg.badgeClass}">${cfg.label}</span>
+            <span class="px-1.5 py-0.2 rounded ${edColor}">${sp.edibility}</span>
+          </div>
+          <div class="w-16 h-16 my-1 flex items-center justify-center">${getSpeciesSVG(sp)}</div>
+          <div class="w-full">
+            <div class="text-[11px] font-extrabold text-stone-900 truncate">${sp.name}</div>
+            <div class="text-[9px] text-stone-500 truncate">${sp.ecoType}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.currentCard = sp;
+          renderCard(sp, false);
+          showStage('reveal');
+        });
+        frag.appendChild(btn);
+      });
+      multiGrid.replaceChildren(frag);
+      showStage('multi');
+
+      isBusy = false;
+      setGachaButtonsDisabled(false);
+    }
+
+    document.getElementById('quickOpenBtn').addEventListener('click', triggerSinglePackOpen);
+    document.getElementById('multiOpenBtn').addEventListener('click', triggerMultiOpen);
+    document.getElementById('drawAgainBtn').addEventListener('click', () => showStage('pack'));
+    document.getElementById('draw10FromRevealBtn').addEventListener('click', triggerMultiOpen);
+    document.getElementById('multiAgainBtn').addEventListener('click', triggerMultiOpen);
+    document.getElementById('backToPackBtn').addEventListener('click', () => showStage('pack'));
+
+    // ================= PNG CARD EXPORT (CACHED) =================
+    const pngCache = new Map();
+    function exportCardAsPNG(card) {
+      if (!card) return;
+      if (pngCache.has(card.id)) {
+        openSaveModal(pngCache.get(card.id), card);
+        return;
+      }
+      const width = 900;
+      const height = 1320;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      if (card.rarity === 4) {
+        grad.addColorStop(0, '#ff6b6b'); grad.addColorStop(0.5, '#4ade80'); grad.addColorStop(1, '#c084fc');
+      } else if (card.rarity === 3) {
+        grad.addColorStop(0, '#fef08a'); grad.addColorStop(1, '#a16207');
+      } else if (card.rarity === 2) {
+        grad.addColorStop(0, '#7dd3fc'); grad.addColorStop(1, '#0369a1');
+      } else {
+        grad.addColorStop(0, '#e2e8f0'); grad.addColorStop(1, '#94a3b8');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#f7f3e8';
+      ctx.fillRect(36, 36, width - 72, height - 72);
+
+      const rCfg = RARITY_CONFIG[card.rarity];
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(72, 76, 170, 56);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 30px "Noto Sans JP", sans-serif';
+      ctx.fillText(rCfg.label, 96, 115);
+
+      ctx.fillStyle = '#1c1917';
+      ctx.font = '900 56px "Shippori Mincho", serif';
+      ctx.fillText(card.name, 72, 220);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'italic 30px Georgia, serif';
+      ctx.fillText(card.scientific, 74, 270);
+
+      ctx.fillStyle = '#e7dec8';
+      ctx.fillRect(72, 310, 756, 450);
+
+      ctx.fillStyle = '#292524';
+      ctx.font = '700 32px "Noto Sans JP", sans-serif';
+      ctx.fillText(`科：${card.family} / ${card.ecoType}（${card.edibility}）`, 72, 830);
+      ctx.fillText(`環境：${card.habitat}（${card.season}）`, 72, 886);
+
+      ctx.font = '500 28px "Noto Sans JP", sans-serif';
+      const lines = card.desc.match(/.{1,24}/g) || [card.desc];
+      lines.slice(0, 4).forEach((ln, i) => ctx.fillText(ln, 72, 960 + i * 44));
+
+      ctx.fillStyle = '#78716c';
+      ctx.font = '700 24px "Noto Sans JP", sans-serif';
+      ctx.fillText('日本在来キノコ図鑑ガチャ | 全315種', 72, 1220);
+
+      const svgBlob = new Blob([getSpeciesSVG(card)], { type: 'image/svg+xml;charset=utf-8' });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 290, 360, 320, 320);
+        URL.revokeObjectURL(svgUrl);
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          pngCache.set(card.id, url);
+          openSaveModal(url, card);
+        }, 'image/png');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(svgUrl);
+        const url = canvas.toDataURL('image/png');
+        pngCache.set(card.id, url);
+        openSaveModal(url, card);
+      };
+      img.src = svgUrl;
+    }
+
+    function openSaveModal(url, card) {
+      const filename = `kinoko_${card.no}_${card.name}.png`;
+      savePreviewImg.src = url;
+      directDownloadLink.href = url;
+      directDownloadLink.download = filename;
+      saveModalHint.textContent = `${card.name}（${RARITY_CONFIG[card.rarity].label}）のPNGを生成しました`;
+      savePreviewModal.classList.remove('hidden');
+      showToast(`💾 ${filename} を準備しました`);
+    }
+
+    document.getElementById('saveCardImgBtn').addEventListener('click', () => exportCardAsPNG(state.currentCard));
+    document.getElementById('closeSaveModalBtn').addEventListener('click', () => savePreviewModal.classList.add('hidden'));
+    document.getElementById('closeSaveModalBtn2').addEventListener('click', () => savePreviewModal.classList.add('hidden'));
+    savePreviewModal.addEventListener('click', e => { if (e.target === savePreviewModal) savePreviewModal.classList.add('hidden'); });
+
+    // ================= X SHARE =================
+    document.getElementById('shareXBtn').addEventListener('click', () => {
+      const card = state.currentCard;
+      if (!card) return;
+      const rCfg = RARITY_CONFIG[card.rarity];
+      const text = [
+        `🍄 日本在来キノコ図鑑ガチャを開封！`,
+        `【${rCfg.label}】${card.name}（${card.edibility} / ${card.ecoType}）`,
+        `図鑑：${state.unlockedIds.length}/${MUSHROOM_DB.length}種`,
+        `#日本在来キノコ図鑑ガチャ`
+      ].join('\n');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('shareMultiXBtn').addEventListener('click', () => {
+      if (!state.lastMultiPull.length) return;
+      const top3 = [...state.lastMultiPull].sort((a, b) => b.sp.rarity - a.sp.rarity).slice(0, 3)
+        .map(({ sp }) => `・【${RARITY_CONFIG[sp.rarity].label}】${sp.name}`).join('\n');
+      const text = [
+        `🔥 日本在来キノコ図鑑ガチャ10連結果！`,
+        top3,
+        `図鑑：${state.unlockedIds.length}/${MUSHROOM_DB.length}種`,
+        `#日本在来キノコ図鑑ガチャ`
+      ].join('\n');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // ================= PAGINATED ENCYCLOPEDIA =================
+    function updateHeaderDexBadge() {
+      dexCountBadge.textContent = `${state.unlockedIds.length}/${MUSHROOM_DB.length}`;
+    }
+
+    function getFilteredDex() {
+      const kw = state.dexSearch.trim().toLowerCase();
+      return MUSHROOM_DB.filter(m => {
+        if (state.dexRarity !== 'ALL' && String(m.rarity) !== state.dexRarity) return false;
+        if (state.dexEdibility !== 'ALL') {
+          if (state.dexEdibility === '毒' && m.edibility !== '毒' && m.edibility !== '猛毒') return false;
+          if (state.dexEdibility === '不食' && m.edibility !== '不食' && m.edibility !== '薬用') return false;
+          if (state.dexEdibility === '食' && m.edibility !== '食') return false;
+        }
+        const unlocked = state.unlockedIds.includes(m.id);
+        if (state.dexCollectedOnly && !unlocked) return false;
+        if (kw) {
+          const hay = unlocked ? `${m.no} ${m.name} ${m.scientific} ${m.family}`.toLowerCase() : `${m.no} ${m.family}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDexGrid() {
+      const total = MUSHROOM_DB.length;
+      const count = state.unlockedIds.length;
+      modalDexProgress.textContent = `${count} / ${total}種 (${((count / total) * 100).toFixed(1)}%)`;
+      totalPacksCount.textContent = state.totalPulled;
+
+      const filtered = getFilteredDex();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / DEX_PAGE_SIZE));
+      state.dexPage = Math.min(Math.max(1, state.dexPage), totalPages);
+      dexPageInfo.textContent = `${state.dexPage} / ${totalPages}`;
+      dexPrevPageBtn.disabled = state.dexPage <= 1;
+      dexNextPageBtn.disabled = state.dexPage >= totalPages;
+
+      const start = (state.dexPage - 1) * DEX_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + DEX_PAGE_SIZE);
+
+      if (!pageItems.length) {
+        dexGrid.innerHTML = `<div class="col-span-full py-12 text-center text-stone-400 text-xs">該当するキノコがありません</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      pageItems.forEach(item => {
+        const unlocked = state.unlockedIds.includes(item.id);
+        const rCfg = RARITY_CONFIG[item.rarity];
+        if (!unlocked) {
+          const div = document.createElement('div');
+          div.className = 'rounded-xl bg-black/40 border border-white/10 p-2 flex flex-col items-center justify-between text-center opacity-60';
+          div.innerHTML = `<div class="w-full flex justify-between text-[9px] font-mono text-stone-500"><span>No.${item.no}</span><span>${rCfg.label}</span></div><div class="w-12 h-12 my-1 rounded-full bg-white/5 flex items-center justify-center text-lg text-stone-600 font-bold">？</div><div class="text-[10px] text-stone-500 truncate w-full">${item.family}</div>`;
+          frag.appendChild(div);
+          return;
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const borderCls = item.rarity === 4 ? 'border-fuchsia-400' : item.rarity === 3 ? 'border-amber-400' : item.rarity === 2 ? 'border-sky-400' : 'border-slate-300';
+        btn.className = `rounded-xl bg-[#f7f3e8] text-stone-900 border-2 ${borderCls} p-1.5 flex flex-col items-center justify-between text-center hover:scale-[1.03] transition shadow`;
+        btn.innerHTML = `
+          <div class="w-full flex justify-between text-[9px] font-bold">
+            <span class="font-mono text-stone-500">${item.no}</span>
+            <span class="px-1 rounded ${EDIBILITY_COLORS[item.edibility] || 'bg-stone-600 text-white'} text-[8px]">${item.edibility}</span>
+          </div>
+          <div class="w-14 h-14 my-0.5 flex items-center justify-center">${getSpeciesSVG(item)}</div>
+          <div class="text-[10px] font-extrabold text-stone-900 truncate w-full">${item.name}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.currentCard = item;
+          renderCard(item, false);
+          dexModal.classList.add('hidden');
+          showStage('reveal');
+        });
+        frag.appendChild(btn);
+      });
+      dexGrid.replaceChildren(frag);
+    }
+
+    document.getElementById('openDexBtn').addEventListener('click', () => {
+      if (isBusy || !dexModal.classList.contains('hidden')) return;
+      state.dexPage = 1;
+      renderDexGrid();
+      dexModal.classList.remove('hidden');
+    });
+    document.getElementById('closeDexBtn').addEventListener('click', () => dexModal.classList.add('hidden'));
+    dexModal.addEventListener('click', e => { if (e.target === dexModal) dexModal.classList.add('hidden'); });
+    dexPrevPageBtn.addEventListener('click', () => { state.dexPage--; renderDexGrid(); });
+    dexNextPageBtn.addEventListener('click', () => { state.dexPage++; renderDexGrid(); });
+
+    document.getElementById('dexSearchInput').addEventListener('input', e => { state.dexSearch = e.target.value; state.dexPage = 1; renderDexGrid(); });
+    document.getElementById('dexCollectedOnly').addEventListener('change', e => { state.dexCollectedOnly = e.target.checked; state.dexPage = 1; renderDexGrid(); });
+
+    document.querySelectorAll('.dex-rarity-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dexRarity = btn.getAttribute('data-rarity');
+        state.dexPage = 1;
+        document.querySelectorAll('.dex-rarity-btn').forEach(b => { b.classList.remove('bg-amber-400','text-stone-950','font-bold'); b.classList.add('bg-white/5'); });
+        btn.classList.remove('bg-white/5'); btn.classList.add('bg-amber-400','text-stone-950','font-bold');
+        renderDexGrid();
+      });
+    });
+
+    document.querySelectorAll('.dex-ed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dexEdibility = btn.getAttribute('data-edibility');
+        state.dexPage = 1;
+        document.querySelectorAll('.dex-ed-btn').forEach(b => { b.classList.remove('bg-emerald-500','text-stone-950','font-bold'); b.classList.add('bg-white/5'); });
+        btn.classList.remove('bg-white/5'); btn.classList.add('bg-emerald-500','text-stone-950','font-bold');
+        renderDexGrid();
+      });
+    });
+
+    let resetArmed = false;
+    const resetBtn = document.getElementById('resetProgressBtn');
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = 'もう一度で初期化';
+        setTimeout(() => { resetArmed = false; resetBtn.textContent = 'リセット'; }, 3000);
+        return;
+      }
+      resetArmed = false;
+      resetBtn.textContent = 'リセット';
+      state.unlockedIds = [];
+      state.totalPulled = 0;
+      saveState();
+      renderDexGrid();
+      showToast('図鑑データをリセットしました');
+    });
+
+    function updateSoundIcon() {
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+    document.getElementById('soundToggleBtn').addEventListener('click', async () => {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundIcon();
+      saveState();
+      if (state.soundEnabled) await initAudio();
+      showToast(state.soundEnabled ? '効果音：ON' : '効果音：OFF');
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('opacity-0');
+      setTimeout(() => box.classList.add('opacity-0'), 2000);
+    }
+
+    window.addEventListener('DOMContentLoaded', loadState);
+  </script>
+</body>
+</html>
